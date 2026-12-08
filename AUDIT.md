@@ -48,7 +48,7 @@ Out of scope: marketing website, admin panel (unless as a path to user data).
 | X3DH / PQXDH | `src/features/crypto/lib/x3dh.ts` | `Crypto/X3DH.swift`, `Crypto/KEM.swift` |
 | Double Ratchet + PQ | `src/features/crypto/lib/double-ratchet.ts` | `Crypto/DoubleRatchet.swift` |
 | Sessions | `src/features/crypto/lib/session-cipher.ts` | `Crypto/SessionCipher.swift` |
-| Sealed sender | `src/features/messenger/lib/vault.ts` | `Crypto/SealedSender.swift` |
+| Sealed sender | `src/features/crypto/lib/session-cipher.ts` | `Crypto/SealedSender.swift` |
 | Safety numbers | `src/features/crypto/lib/safety-number.ts` | `Crypto/SafetyNumber.swift` |
 | At-rest sealing | `src/features/messenger/lib/at-rest.ts`, `db.ts` | `Shared/DeviceSeal.swift`, `Keychain.swift` |
 | Account key, backups | `src/features/messenger/lib/account-identity.ts` | `NuvenKit/Sources/NuvenKit/Identity/` |
