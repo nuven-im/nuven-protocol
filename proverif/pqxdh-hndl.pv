@@ -1,0 +1,50 @@
+(* PQXDH against "harvest now, decrypt later": the attacker controls the network during the
+   handshake, then later (phase 1) breaks X25519 with a quantum computer, i.e. learns every
+   Diffie-Hellman private key, long-term and ephemeral. Expected: messages stay secret thanks to
+   ML-KEM; with ML-KEM broken too (sanity check), they don't.
+   Based on the hybrid handshake (PQXDH): X3DH's three Diffie-Hellman results plus an ML-KEM-1024 shared
+   secret go into one KDF. Alice opens a session with Bob from his signed prekey bundle.
+   Active adversary (controls the network, can start sessions and play any party). Run with
+   the classic library (expected: secret and authenticated) and with ML-KEM broken (expected:
+   still secret and authenticated, by X25519). See run.sh. *)
+
+free secretA: bitstring [private].   (* first message Alice sends on the session *)
+free secretB: bitstring [private].   (* Bob's reply *)
+
+event InitiatorKey(spkey, spkey, key).
+event ResponderKey(spkey, spkey, key).
+
+query attacker(secretA).
+query attacker(secretB).
+(* Bob accepting a key "from Alice" means Alice really made that key for Bob
+   (classic adversary; long-term keys not compromised). *)
+
+let Alice(ikA: exponent, sA: sskey, pubIkB: G, vB: spkey) =
+  in(c, (spkB: G, sigSpk: bitstring, kemB: kpkey, sigKem: bitstring));
+  if checksign(sigSpk, vB) = encG(spkB) then
+  if checksign(sigKem, vB) = encK(kemB) then
+  new ek: exponent;
+  new r: rand;
+  let k = kdf4(exp(spkB, ikA), exp(pubIkB, ek), exp(spkB, ek), kemss(kemB, r)) in
+  event InitiatorKey(spk(sA), vB, k);
+  out(c, (exp(g, ek), kemct(kemB, r), senc(secretA, k)));
+  phase 1; out(c, ek).                                  (* later: quantum computer finds it *)
+
+let Bob(ikB: exponent, sB: sskey, pubIkA: G, vA: spkey) =
+  new spkSecret: exponent;
+  new kemSecret: kskey;
+  out(c, (exp(g, spkSecret), sign(encG(exp(g, spkSecret)), sB),
+          kpk(kemSecret), sign(encK(kpk(kemSecret)), sB)));
+  in(c, (epk: G, ct: bitstring, first: bitstring));
+  let k = kdf4(exp(pubIkA, spkSecret), exp(epk, ikB), exp(epk, spkSecret), decaps(kemSecret, ct)) in
+  let m = sdec(first, k) in
+  event ResponderKey(vA, spk(sB), k);
+  out(c, senc(secretB, k));
+  phase 1; out(c, spkSecret).
+
+process
+  new ikA: exponent; new sA: sskey;
+  new ikB: exponent; new sB: sskey;
+  out(c, (exp(g, ikA), spk(sA), exp(g, ikB), spk(sB)));
+  ( !Alice(ikA, sA, exp(g, ikB), spk(sB)) | !Bob(ikB, sB, exp(g, ikA), spk(sA))
+  | phase 1; out(c, (ikA, ikB)) )

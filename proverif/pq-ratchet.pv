@@ -1,0 +1,35 @@
+(* Post-quantum ratchet step: healing after a full compromise.
+   The attacker has the current root key AND breaks X25519 (quantum). Alice publishes a fresh
+   ML-KEM key in her chain; Bob encapsulates to it in his next chain and mixes the secret into
+   the root key. The message Bob sends under the new root key must stay secret.
+   Healing needs one exchange the attacker doesn't tamper with (as for any ratchet: with the
+   full state and an active man in the middle, no protocol can recover). So the two messages
+   travel on an authentic channel d while the attacker sees copies of them on c.
+   Run with the quantum library (expected: secret) and with ML-KEM broken too (expected:
+   attacker wins, a sanity check that the KEM is what heals). *)
+
+free healed: bitstring [private].
+free d: channel [private].
+query attacker(healed).
+
+let Alice(rk: key) =
+  new kemSecret: kskey;
+  new a: exponent;
+  out(c, (exp(g, a), kpk(kemSecret)));                 (* Alice's chain header: DH key + KEM key *)
+  out(d, (exp(g, a), kpk(kemSecret)));
+  in(d, (bdh: G, ct: bitstring, msg: bitstring));
+  let rk2 = rootkdf(rk, exp(bdh, a), decaps(kemSecret, ct)) in
+  let m = sdec(msg, rk2) in 0.
+
+let Bob(rk: key) =
+  in(d, (adh: G, akem: kpkey));
+  new b: exponent;
+  new r: rand;
+  let rk2 = rootkdf(rk, exp(adh, b), kemss(akem, r)) in
+  out(c, (exp(g, b), kemct(akem, r), senc(healed, rk2)));
+  out(d, (exp(g, b), kemct(akem, r), senc(healed, rk2))).
+
+process
+  new rk: key;
+  out(c, rk);                                           (* root key fully compromised *)
+  ( Alice(rk) | Bob(rk) )

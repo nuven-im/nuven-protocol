@@ -1,0 +1,4 @@
+(* X25519 broken by a quantum computer: any Diffie-Hellman result can be computed from the two
+   public values. (Used for the ratchet model; the handshake model reveals the private keys in
+   a later phase instead.) *)
+reduc forall x: exponent, y: exponent; dhbreak(exp(g, x), exp(g, y)) = exp(exp(g, x), y).

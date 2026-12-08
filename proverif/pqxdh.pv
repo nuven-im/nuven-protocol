@@ -1,0 +1,46 @@
+(* Hybrid handshake (PQXDH): X3DH's three Diffie-Hellman results plus an ML-KEM-1024 shared
+   secret go into one KDF. Alice opens a session with Bob from his signed prekey bundle.
+   Active adversary (controls the network, can start sessions and play any party). Run with
+   the classic library (expected: secret and authenticated) and with ML-KEM broken (expected:
+   still secret and authenticated, by X25519). See run.sh. *)
+
+free secretA: bitstring [private].   (* first message Alice sends on the session *)
+free secretB: bitstring [private].   (* Bob's reply *)
+
+event InitiatorKey(spkey, spkey, key).
+event ResponderKey(spkey, spkey, key).
+
+query attacker(secretA).
+query attacker(secretB).
+(* Bob accepting a key "from Alice" means Alice really made that key for Bob
+   (classic adversary; long-term keys not compromised). *)
+query a: spkey, b: spkey, k: key; event(ResponderKey(a, b, k)) ==> event(InitiatorKey(a, b, k)).
+
+let Alice(ikA: exponent, sA: sskey, pubIkB: G, vB: spkey) =
+  in(c, (spkB: G, sigSpk: bitstring, kemB: kpkey, sigKem: bitstring));
+  if checksign(sigSpk, vB) = encG(spkB) then
+  if checksign(sigKem, vB) = encK(kemB) then
+  new ek: exponent;
+  new r: rand;
+  let k = kdf4(exp(spkB, ikA), exp(pubIkB, ek), exp(spkB, ek), kemss(kemB, r)) in
+  event InitiatorKey(spk(sA), vB, k);
+  out(c, (exp(g, ek), kemct(kemB, r), senc(secretA, k)));
+  in(c, reply: bitstring);
+  let m = sdec(reply, k) in 0.
+
+let Bob(ikB: exponent, sB: sskey, pubIkA: G, vA: spkey) =
+  new spkSecret: exponent;
+  new kemSecret: kskey;
+  out(c, (exp(g, spkSecret), sign(encG(exp(g, spkSecret)), sB),
+          kpk(kemSecret), sign(encK(kpk(kemSecret)), sB)));
+  in(c, (epk: G, ct: bitstring, first: bitstring));
+  let k = kdf4(exp(pubIkA, spkSecret), exp(epk, ikB), exp(epk, spkSecret), decaps(kemSecret, ct)) in
+  let m = sdec(first, k) in
+  event ResponderKey(vA, spk(sB), k);
+  out(c, senc(secretB, k)).
+
+process
+  new ikA: exponent; new sA: sskey;
+  new ikB: exponent; new sB: sskey;
+  out(c, (exp(g, ikA), spk(sA), exp(g, ikB), spk(sB)));
+  ( !Alice(ikA, sA, exp(g, ikB), spk(sB)) | !Bob(ikB, sB, exp(g, ikA), spk(sA)) )

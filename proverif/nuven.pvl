@@ -1,0 +1,43 @@
+(* Nuven protocol: shared declarations for the ProVerif models.
+   Symbolic (Dolev-Yao) abstraction of the primitives the apps use:
+   X25519 (Diffie-Hellman), Ed25519 (signatures), ML-KEM-1024 (KEM), HKDF (one-way KDF),
+   AES-256-GCM (authenticated symmetric encryption). *)
+
+free c: channel.
+
+(* Diffie-Hellman (X25519) *)
+type exponent.
+type G.
+const g: G [data].
+fun exp(G, exponent): G.
+equation forall x: exponent, y: exponent; exp(exp(g, x), y) = exp(exp(g, y), x).
+
+(* Signatures (Ed25519) *)
+type sskey.
+type spkey.
+fun spk(sskey): spkey.
+fun sign(bitstring, sskey): bitstring.
+reduc forall m: bitstring, k: sskey; checksign(sign(m, k), spk(k)) = m.
+
+(* KEM (ML-KEM-1024): encapsulation randomness r gives a ciphertext and a shared secret. *)
+type kskey.
+type kpkey.
+type rand.
+type key.
+fun kpk(kskey): kpkey.
+fun kemct(kpkey, rand): bitstring.
+fun kemss(kpkey, rand): key.
+reduc forall k: kskey, r: rand; decaps(k, kemct(kpk(k), r)) = kemss(kpk(k), r).
+
+(* KDFs (HKDF): one-way *)
+fun kdf3(G, G, G): key.                 (* classic X3DH *)
+fun kdf4(G, G, G, key): key.            (* hybrid PQXDH: DH results and the KEM secret *)
+fun rootkdf(key, G, key): key.          (* post-quantum ratchet step *)
+
+(* Authenticated encryption (AES-256-GCM) *)
+fun senc(bitstring, key): bitstring.
+reduc forall m: bitstring, k: key; sdec(senc(m, k), k) = m.
+
+(* Encodings of public values that get signed *)
+fun encG(G): bitstring [data].
+fun encK(kpkey): bitstring [data].

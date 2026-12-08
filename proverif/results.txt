@@ -1,0 +1,18 @@
+== pqxdh / classic (expected: all true)
+   RESULT not attacker(secretA[]) is true.
+   RESULT not attacker(secretB[]) is true.
+   RESULT event(ResponderKey(a,b,k_2)) ==> event(InitiatorKey(a,b,k_2)) is true.
+== pqxdh / brokenkem (expected: all true: X25519 still protects)
+   RESULT not attacker(secretA[]) is true.
+   RESULT not attacker(secretB[]) is true.
+   RESULT event(ResponderKey(a,b,k_2)) ==> event(InitiatorKey(a,b,k_2)) is true.
+== pqxdh-hndl / classic (expected: true: ML-KEM protects after X25519 falls)
+   RESULT not attacker_p1(secretA[]) is true.
+   RESULT not attacker_p1(secretB[]) is true.
+== pqxdh-hndl / brokenkem (expected: false: sanity check, nothing left)
+   RESULT not attacker_p1(secretA[]) is false.
+   RESULT not attacker_p1(secretB[]) is false.
+== pq-ratchet / quantum (expected: true: the KEM step heals)
+   RESULT not attacker(healed[]) is true.
+== pq-ratchet / both (expected: false: sanity check)
+   RESULT not attacker(healed[]) is false.
