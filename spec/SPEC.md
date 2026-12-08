@@ -95,6 +95,34 @@ For each identity: `SHA-512` iterated 5,200 times over `"Nuven-Safety-v1" ‖ id
 order). The QR code is `nuven-safety:` followed by the 60 digits; scanning or pasting the other
 person's number marks the contact verified only if they match.
 
+## Key transparency
+
+The server keeps an append-only Merkle log (RFC 9162) of Nuven ID → account key bindings:
+
+- Leaf: `SHA-256("Nuven-KT-Contact-v1" ‖ contactId) ‖ SHA-256("Nuven-KT-Leaf-v1" ‖ contactId ‖
+  accountKey)`. Without the Nuven ID, a leaf reveals neither the ID nor the key, so the log
+  doesn't link a rotated ID to the old one.
+- Head: `"Nuven-KT-Head-v1\n" size "\n" root(hex) "\n" timestamp(ms)`, signed with Ed25519 by a
+  log key pinned in the apps (`NNi3g/Ef6/3BT8urUMz5HJWaNolSQVm2Q8+ERUO5HHA=`).
+- `GET /v1/transparency/head`, `GET /v1/transparency/consistency?first&second` (public);
+  `GET /v1/transparency/lookup/:contactId` (record, leaf index, inclusion proof, head) and
+  `GET /v1/transparency/me` (every entry for the caller's ID), for signed-in devices.
+
+Apps:
+
+1. Keep the last head they saw and accept a new one only with a valid consistency proof.
+2. Accept a contact's account record only with a valid inclusion proof and the account key's
+   signature; pin the account key per contact (a change is shown like a changed safety number).
+3. Send only to devices the signed record lists. A device the server added on its own gets
+   nothing.
+4. Every 6 hours, check that every log entry for their own Nuven ID names their own account
+   key, and warn the user if one doesn't.
+
+Limits: the heads are not yet gossiped between users or published elsewhere, so a server could
+in principle show two different logs to two people who never compare. Publishing heads to the
+node network and to a public repository is the next step. Contacts whose apps have no account
+key yet fall back to trust on first use.
+
 ## Storage on the device
 
 - iPhone: Keychain items (this device only, after first unlock) and Data Protection files,
