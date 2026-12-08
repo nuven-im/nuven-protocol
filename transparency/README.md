@@ -14,5 +14,6 @@ different logs to different people without that being caught. See `spec/SPEC.md`
 `web-witness.mjs` runs in the same job. It hashes every script and stylesheet that
 engine.nuven.im serves and records the set in `web/latest.json` (with a history of digests in
 `web/history.jsonl`). A change to the web app anyone receives appears here; a change aimed only
-at one person would not, which is why the Windows and iOS apps are the safer choice for people
+at one person would not. The Windows app loads the same web app, so the same applies; the iOS app
+ships its code through the App Store and is the safer choice for people
 at high risk.
