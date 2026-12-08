@@ -1,10 +1,11 @@
 # Decentralized transport
 
-Status: **design, with a prototype node in `nuven-node`.** The apps (web and iOS) ship a
-node-network transport that is off by default; with it on, a device keeps a prekey pool on its
-mailbox swarm, receives from nodes as well as the server, and sends to devices that do the same.
-Directory, KEM keys, attachments and calls still use the central server. This document is the plan for moving message transport off it, and the rules the node
-software and the apps follow.
+Status: **phase 1 running.** Three nodes (EU, US, Asia-Pacific) and a push relay. The web app
+uses the node network by default: a device keeps a prekey pool on its mailbox swarm, receives
+from nodes as well as the server, sends to devices that do the same (others keep using the
+server), and registers its Web Push subscription with the relay for wake-ups. The iOS app has
+the same transport behind a setting, off for now (its notification extension still reads from
+the server). Directory, KEM keys, attachments and calls still use the central server.
 
 ## Goals
 
