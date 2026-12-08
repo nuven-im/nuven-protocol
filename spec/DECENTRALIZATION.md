@@ -122,9 +122,11 @@ padded to fixed buckets (1 KB, 16 KB, 256 KB) to hide sizes.
   **blind-signed token**: it blinds a random token, the issuer signs it (RSA blind signatures,
   RFC 9474, a key per month), the app unblinds it. The issuer cannot link the token it signed
   to the token later spent.
-- `store` requires one valid token per (sender device, day, swarm): the node checks the
-  signature with the month's public key and records the token as spent for the day. Tokens are
-  not tied to the sender, so nodes still cannot see who sends.
+- `store` and `uploadFile` require a valid token for the current month: the node checks the
+  signature with the month's public key. Tokens are not spent per message (the sender is
+  unknown, so per-sender counting isn't possible); volume is limited by proof of work and
+  per-mailbox quotas. TURN credentials spend one token per hour. Tokens are not tied to the
+  sender, so nodes still cannot see who sends.
 - Free trial: the issuer hands out 14 days of tokens once per device, limited by the App
   Store / Play Integrity attestation or a proof of work.
 
