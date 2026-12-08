@@ -1,0 +1,25 @@
+name: Key transparency witness
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  witness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node transparency/witness.mjs
+      - name: Record the head
+        run: |
+          git config user.name "nuven-witness"
+          git config user.email "witness@users.noreply.github.com"
+          git add transparency/latest.json transparency/heads.jsonl 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "Witness log head" && git push
