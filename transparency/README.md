@@ -8,3 +8,11 @@ fails and the history here shows it.
 
 The apps compare their own view of the log with `latest.json`, so the server can't show
 different logs to different people without that being caught. See `spec/SPEC.md`.
+
+## Served web code
+
+`web-witness.mjs` runs in the same job. It hashes every script and stylesheet that
+engine.nuven.im serves and records the set in `web/latest.json` (with a history of digests in
+`web/history.jsonl`). A change to the web app anyone receives appears here; a change aimed only
+at one person would not, which is why the Windows and iOS apps are the safer choice for people
+at high risk.

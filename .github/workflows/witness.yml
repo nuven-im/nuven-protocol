@@ -1,4 +1,4 @@
-name: Key transparency witness
+name: Transparency witness
 
 on:
   schedule:
@@ -17,9 +17,10 @@ jobs:
         with:
           node-version: 22
       - run: node transparency/witness.mjs
+      - run: node transparency/web-witness.mjs
       - name: Record the head
         run: |
           git config user.name "nuven-witness"
           git config user.email "witness@users.noreply.github.com"
-          git add transparency/latest.json transparency/heads.jsonl 2>/dev/null || true
-          git diff --cached --quiet || git commit -m "Witness log head" && git push
+          git add transparency/latest.json transparency/heads.jsonl transparency/web 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "Witness: log head and served web code" && git push
