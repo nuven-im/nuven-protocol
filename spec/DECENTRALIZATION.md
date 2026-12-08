@@ -1,7 +1,9 @@
 # Decentralized transport
 
-Status: **design, with a prototype node in `nuven-node`.** The apps still use the central
-server. This document is the plan for moving message transport off it, and the rules the node
+Status: **design, with a prototype node in `nuven-node`.** The apps (web and iOS) ship a
+node-network transport that is off by default; with it on, a device keeps a prekey pool on its
+mailbox swarm, receives from nodes as well as the server, and sends to devices that do the same.
+Directory, KEM keys, attachments and calls still use the central server. This document is the plan for moving message transport off it, and the rules the node
 software and the apps follow.
 
 ## Goals
@@ -93,6 +95,7 @@ All requests reach the swarm through an onion (section 4). Bodies are JSON with 
 | `retrieve` | mailbox, after (cursor), timestamp, signature by the device identity key over `("retrieve", mailbox, after, timestamp)` | Only the mailbox owner reads; timestamp within 60 s |
 | `delete` | mailbox, ids, timestamp, signature | Delete on delivery (keeps "deleted once delivered") |
 | `claimPreKey` | mailbox, kind (ec/kem) | Returns and deletes one pooled key |
+| `poolCount` | mailbox | Size of the pool; > 0 tells a sender the device reads the node network |
 | `putPreKeys` | mailbox, keys, signature | Owner only |
 | `putAccount` / `getAccount` | record / account address | Signature and version checked |
 | `subscribe` (push) | mailbox, pushId, signature | See 7 |
