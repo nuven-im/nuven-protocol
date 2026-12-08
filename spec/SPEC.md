@@ -118,10 +118,12 @@ Apps:
 4. Every 6 hours, check that every log entry for their own Nuven ID names their own account
    key, and warn the user if one doesn't.
 
-Limits: the heads are not yet gossiped between users or published elsewhere, so a server could
-in principle show two different logs to two people who never compare. Publishing heads to the
-node network and to a public repository is the next step. Contacts whose apps have no account
-key yet fall back to trust on first use.
+Witness: a GitHub Actions job in this repository (`transparency/`) fetches the head every hour,
+checks it is consistent with the last one it recorded, and commits it. Apps compare their own
+view with `transparency/latest.json` (one history: the smaller head must be a prefix of the
+larger). Showing two people two different logs would need GitHub's copy to agree with both.
+
+Limits: contacts whose apps have no account key yet fall back to trust on first use.
 
 ## Storage on the device
 
