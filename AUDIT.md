@@ -1,6 +1,6 @@
 # Audit brief
 
-For security firms scoping an assessment of Nuven. Questions: iletisim@nuven.tr.
+For security firms scoping an assessment of Nuven. Questions: iletisim@nuven.im.
 
 ## What Nuven is
 

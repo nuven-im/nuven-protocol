@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Email **iletisim@nuven.tr** with the subject "Security". Please include steps to reproduce and
+Email **iletisim@nuven.im** with the subject "Security". Please include steps to reproduce and
 the affected component (protocol, web app, iOS app, Windows app, server, node software).
 
 - We reply within 3 working days and keep you informed until it is fixed.
